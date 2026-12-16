@@ -12,26 +12,29 @@ public class UnitSpawner : MonoBehaviour
 
     private List<GameObject> units = new List<GameObject>();
 
-    public void SpawnBlue(Vector3 position)
+    public int UnitCount
     {
-        SpawnUnit(blueSoldierPrefab, position);
-    }
-
-    public void SpawnRed(Vector3 position)
-    {
-        SpawnUnit(redSoldierPrefab, position);
-    }
-
-    private void SpawnUnit(GameObject prefab, Vector3 position)
-    {
-        if (units.Count >= maxUnits)
-            return;
-
-        if (prefab == null)
+        get
         {
-            Debug.LogWarning("Soldier prefab is missing!");
-            return;
+            units.RemoveAll(unit => unit == null);
+            return units.Count;
         }
+    }
+
+    public bool SpawnBlue(Vector3 position)
+    {
+        return SpawnUnit(blueSoldierPrefab, position);
+    }
+
+    public bool SpawnRed(Vector3 position)
+    {
+        return SpawnUnit(redSoldierPrefab, position);
+    }
+
+    private bool SpawnUnit(GameObject prefab, Vector3 position)
+    {
+        if (UnitCount >= maxUnits || prefab == null)
+            return false;
 
         Vector3 offset = Random.insideUnitSphere * spawnRadius;
         offset.y = 0;
@@ -43,6 +46,7 @@ public class UnitSpawner : MonoBehaviour
         );
 
         units.Add(unit);
+        return true;
     }
 
     public void RemoveAllUnits()
@@ -54,10 +58,5 @@ public class UnitSpawner : MonoBehaviour
         }
 
         units.Clear();
-    }
-
-    public int GetUnitCount()
-    {
-        return units.Count;
     }
 }
